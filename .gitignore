@@ -1,0 +1,8 @@
+.env
+/bin/
+/tmp/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib

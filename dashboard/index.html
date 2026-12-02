@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pulse — Real-time application monitoring dashboard. Track events, errors, and user behavior.">
+    <title>Pulse — Monitoring Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header" id="header">
+            <div class="header-brand">
+                <div class="header-logo">⚡</div>
+                <div>
+                    <div class="header-title">Pulse</div>
+                    <div class="header-subtitle">Application Monitoring</div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="status-indicator" id="ws-status">
+                    <div class="status-dot disconnected" id="ws-dot"></div>
+                    <span id="ws-text">Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Project Selector -->
+        <div class="project-selector" id="project-bar">
+            <select id="project-select">
+                <option value="">Select a project...</option>
+            </select>
+            <button class="btn btn-primary" id="btn-new-project" onclick="openCreateModal()">
+                + New Project
+            </button>
+            <button class="btn btn-ghost" id="btn-refresh" onclick="refreshAnalytics()">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card purple">
+                <div class="stat-label">Total Events</div>
+                <div class="stat-value" id="stat-total">—</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">Today</div>
+                <div class="stat-value" id="stat-today">—</div>
+            </div>
+            <div class="stat-card amber">
+                <div class="stat-label">Daily Quota</div>
+                <div class="stat-value" id="stat-quota">—</div>
+            </div>
+            <div class="stat-card cyan">
+                <div class="stat-label">WS Clients</div>
+                <div class="stat-value" id="stat-ws">—</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Events Over Time (24h)</div>
+                    <div class="card-badge" id="cache-badge">—</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="timeline-chart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">By Type</div>
+                </div>
+                <div class="type-breakdown" id="type-breakdown">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <span>Select a project</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Key Display -->
+        <div class="card" id="api-key-card" style="display:none; margin-bottom: var(--space-xl);">
+            <div class="card-header">
+                <div class="card-title">API Key</div>
+            </div>
+            <div class="api-key-display">
+                <span class="api-key-text" id="api-key-value"></span>
+                <button class="btn-copy" onclick="copyApiKey()" title="Copy to clipboard">📋</button>
+            </div>
+            <div style="color: var(--text-muted); font-size: 13px;">
+                Use this key in your SDK: <code style="color: var(--text-accent);">Pulse.init({ apiKey: "...", serverUrl: "..." })</code>
+            </div>
+        </div>
+
+        <!-- Live Event Feed -->
+        <div class="live-feed-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Live Event Feed</div>
+                    <div class="card-badge" id="feed-count">0 events</div>
+                </div>
+                <div class="live-feed" id="live-feed">
+                    <div class="feed-empty">
+                        <div class="feed-empty-icon">📡</div>
+                        <div>Waiting for events...</div>
+                        <div style="font-size: 12px; margin-top: 4px;">Events will appear here in real-time via WebSocket</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Project Modal -->
+    <div class="modal-overlay" id="create-modal">
+        <div class="modal">
+            <div class="modal-title">Create New Project</div>
+            <div class="form-group">
+                <label class="form-label" for="project-name">Project Name</label>
+                <input class="form-input" type="text" id="project-name" placeholder="My Awesome App">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="project-quota">Daily Quota</label>
+                <input class="form-input" type="number" id="project-quota" placeholder="10000" value="10000">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" onclick="closeCreateModal()">Cancel</button>
+                <button class="btn btn-primary" id="btn-create" onclick="createProject()">Create Project</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
